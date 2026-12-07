@@ -93,6 +93,7 @@ button.send[disabled]{opacity:.6}
   <section id="bcpSec">
     <h2 id="bcpH">BCP</h2>
     <p class="presc" id="bcpP"></p>
+    <div id="bsrcBox" class="hidden"><label>Από πού έγινε η σύνδεση;</label><div class="chips"><label><input type="radio" name="bsrc" value="Σκάμα"> Σκάμα (εμφυσητές)</label><label><input type="radio" name="bsrc" value="Υφιστάμενο BCP"> Από υφιστάμενο BCP</label></div></div>
     <div id="bcpBoxSel"><label for="bcp">Κουτί BCP</label><select id="bcp"></select></div>
     <label for="rtq" id="rtL">Μέτρα όδευσης BCP → BEP</label><input id="rtq" type="number" min="0" inputmode="numeric">
     <div id="bcCabAll">
@@ -251,7 +252,7 @@ if(J.bcp==='none'){
   $('bcpH').textContent='Όδευση σκάμα → BEP';
   $('bcpP').innerHTML='Δεν υπάρχει BCP: η όδευση ξεκινά από το σκάμα και καταλήγει στο BEP (το καλώδιο το περνούν οι εμφυσητές).';
   $('rtL').textContent='Μέτρα όδευσης σκάμα → BEP';
-  show('bcpBoxSel',false); show('bcCabAll',false);
+  show('bcpBoxSel',false); show('bcCabAll',false); show('bsrcBox',true);
 }
 else{
   $('bcpP').innerHTML=J.bcp==='near'?'Προδέσμευση: <b>Κοντινό BCP</b> (υπάρχει ήδη από διπλανό κτίριο – δεν μπαίνει κουτί)':'Προδέσμευση: <b>Νέο BCP</b> '+esc(J.bcpt)+(J.bcpi?' · '+esc(J.bcpi):'');
@@ -311,6 +312,7 @@ function refresh(){
   show('pcBox',pc==='Μπήκαν');
   var bw=(document.querySelector('input[name=bcw]:checked')||{}).value||'';
   show('bcCab',!!bw);
+  if(J.bcp==='none'){ var ex=((document.querySelector('input[name=bsrc]:checked')||{}).value)==='Υφιστάμενο BCP'; show('bcCabAll',ex); $('bcpH').textContent=ex?'Υφιστάμενο BCP → BEP':'Όδευση σκάμα → BEP'; $('rtL').textContent=ex?'Μέτρα όδευσης BCP → BEP':'Μέτρα όδευσης σκάμα → BEP'; }
   var cs=$('bcc'), cur=cs.value, list=bw==='Εναέριο'?['14028679']:['14027440','14027441'];
   if(cs.dataset.k!==bw){cs.innerHTML=copts(list,'καλώδιο'); cs.dataset.k=bw; if(list.indexOf(cur)>=0)cs.value=cur; else if(list.length===1)cs.value=list[0];}
   show('gExtBox',((document.querySelector('input[name=gExt]:checked')||{}).value)==='Ναι');
@@ -345,13 +347,14 @@ function build(){
   if(pc==='Μπήκαν'){ if(!val('pcl')) errs.push('Διαλέξτε μήκος patchcord.'); else { L('Patchcord',val('pcl'),num('pcq'),'τεμ.'); if(!num('pcq')) errs.push('Γράψτε πόσα patchcords μπήκαν.'); else if(J.subs&&num('pcq')!==J.subs) warns.push('Patchcords '+num('pcq')+' ενώ οι συνδρομητές είναι '+J.subs+'.'); } }
   /* BCP */
   var bw=(document.querySelector('input[name=bcw]:checked')||{}).value||'';
-  if(J.bcp!=='none'){
+  var EXB=J.bcp==='none'&&((document.querySelector('input[name=bsrc]:checked')||{}).value)==='Υφιστάμενο BCP';
+  if(J.bcp!=='none'||EXB){
     if(J.bcp==='new'){ var c=val('bcp'); if(c){ L('BCP',c,1,'τεμ.'); if(PC&&c!==PC&&!(PC==='14028869'&&c==='14029066')) warns.push('Το κουτί BCP διαφέρει από την προδέσμευση.'); } else if(done) errs.push('Διαλέξτε κουτί BCP.'); }
     if(!bw&&done) errs.push('Δηλώστε αν το καλώδιο BCP → BEP είναι επιτοίχιο ή εναέριο.');
-    if(bw){ if(!val('bcc')) errs.push('Διαλέξτε καλώδιο BCP → BEP.'); else if(!num('bcq')) errs.push('Γράψτε μέτρα καλωδίου BCP → BEP.'); else L('Καλώδιο BCP → BEP',val('bcc'),num('bcq'),'m',{note:bw}); }
+    if(bw){ if(!val('bcc')) errs.push('Διαλέξτε καλώδιο BCP → BEP.'); else if(!num('bcq')) errs.push('Γράψτε μέτρα καλωδίου BCP → BEP.'); else L('Καλώδιο BCP → BEP',val('bcc'),num('bcq'),'m',{note:bw+(EXB?' · από υφιστάμενο BCP':'')}); }
   }
   /* Όδευση μέχρι το BEP */
-  var rt=num('rtq'), rtName=J.bcp==='none'?'Όδευση σκάμα → BEP':'Όδευση BCP → BEP';
+  var rt=num('rtq'), rtName=(J.bcp==='none'&&!EXB)?'Όδευση σκάμα → BEP':'Όδευση BCP → BEP';
   if(rt) lines.push({cat:'Όδευση',item:rtName,qty:rt,unit:'m',note:'μέτρα όδευσης – όχι υλικό'});
   else if(done) errs.push('Γράψτε '+rtName.toLowerCase().replace('όδευση','μέτρα όδευσης')+'.');
   /* Floor Box */
@@ -396,7 +399,7 @@ function build(){
   var job={client:'ΟΤΕ',re:P.re||'',ofs:J.srid,bid:J.bid,addr:J.addr,date:J.date,ctype:'ΟΤΕ '+(RETAIL?'Retail':'Wholesale'),btype:J.bo?'Direct drop (BEP only)':'Με FB',crew:J.crew,subs:J.subs,floors:floorsStr,
     presc:{bep:J.bep,tpl:J.tpl,bmo:J.bmo,bcp:J.bcp,bcpt:J.bcpt,bcpi:J.bcpi,sp:J.sp,cf:J.cf,fl:J.fl}};
   if(/Ακύρωσε|Επαναπρογραμματισμός/.test(st)){errs=errs.filter(function(e){return /κατάσταση|γενικά σχόλια/.test(e);});lines=[];warns=[];works=[];}
-  return {errs:errs,warns:warns,data:{job:job,works:works,status:st,newDate:val('newdate'),cable:bw?('BCP→BEP '+bw):'',activation:'',patchcords:pc,lines:lines,warnings:warns,notes:$('notes').value.trim()}};
+  return {errs:errs,warns:warns,data:{job:job,works:works,status:st,newDate:val('newdate'),cable:bw?('BCP→BEP '+bw+(EXB?' (υφιστάμενο BCP)':'')):'',activation:'',patchcords:pc,lines:lines,warnings:warns,notes:$('notes').value.trim()}};
 }
 
 
