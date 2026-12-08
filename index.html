@@ -247,8 +247,9 @@ $('xRows').appendChild(mkRow('xRows',L.x,'extra optical (OTO, Reflector)',functi
 function fbFloor(fl,n,label){
   var w=document.createElement('div'); w.className='fl'; w.dataset.fl=fl;
   var needTxt = n? 'Χρειάζεται Floor Box τουλάχιστον '+(n*need)+' θέσεων':'';
-  w.innerHTML='<p class="fltitle"><span class="fbtag">FB'+fl+'</span><span class="fbn">'+(n? n+(n===1?' διαμέρισμα':' διαμερίσματα'):'')+'</span></p><span class="fbneed hint">'+needTxt+'</span><select class="fbSel">'+opts(L.fb,'Floor Box')+'</select><div class="fb2 hidden" style="margin-top:6px"><select class="fbSel2">'+opts(L.fb,'δεύτερο Floor Box')+'</select></div>'+(n>10?'<button type="button" class="link">+ δεύτερο Floor Box στον όροφο</button>':'');
+  w.innerHTML='<p class="fltitle"><span class="fbtag">FB'+fl+'</span><span class="fbn">'+(n? n+(n===1?' διαμέρισμα':' διαμερίσματα'):'')+'</span></p><span class="fbneed hint">'+needTxt+'</span><select class="fbSel">'+opts(L.fb,'Floor Box')+'</select><div class="fb2 hidden" style="margin-top:6px"><select class="fbSel2">'+opts(L.fb,'δεύτερο Floor Box')+'</select></div>'+(n>10?'<button type="button" class="link">+ δεύτερο Floor Box στον όροφο</button>':'')+'<label style="display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px"><input type="checkbox" class="xcabChk" style="width:20px;height:20px;flex:none"> Δεν έφτασε το καλώδιο του precon – πέρασα σκέτο καλώδιο</label><div class="xcab hidden" style="display:flex;gap:8px;margin-top:6px"><select class="xcabSel" style="flex:2">'+opts(L.imc,'καλώδιο')+'</select><input class="xcabQ" type="number" min="0" inputmode="numeric" placeholder="μέτρα" style="flex:1"></div>';
   var l=w.querySelector('.link'); if(l) l.onclick=function(){w.querySelector('.fb2').classList.remove('hidden'); l.remove();};
+  var ck=w.querySelector('.xcabChk'); ck.onchange=function(){w.querySelector('.xcab').classList.toggle('hidden',!ck.checked);};
   return w;
 }
 if(fbOK){
@@ -372,6 +373,11 @@ function build(){
       if(!a&&done) errs.push('Διαλέξτε Floor Box για τον όροφο '+fl+'.');
       if(a) lines.push({cat:'Floor Box',item:a,qty:1,unit:'τεμ.',floor:fl});
       if(b) lines.push({cat:'Floor Box',item:b,qty:1,unit:'τεμ.',floor:fl,note:'δεύτερο Floor Box'});
+      var xck=w.querySelector('.xcabChk');
+      if(xck&&xck.checked){ var xc=w.querySelector('.xcabSel').value, xq=parseFloat(w.querySelector('.xcabQ').value)||0;
+        if(!xc) errs.push('Διαλέξτε το σκέτο καλώδιο για τον όροφο '+fl+'.');
+        else if(!xq) errs.push('Γράψτε τα μέτρα σκέτου καλωδίου για τον όροφο '+fl+'.');
+        else lines.push({cat:'Floor Box',item:xc,qty:xq,unit:'m',floor:fl,note:'σκέτο καλώδιο – δεν έφτασε το precon'}); }
       var p=ports(a)+ports(b);
       if(a&&n&&p<n*need) warns.push('Floor Box ορόφου '+fl+': '+p+' θέσεις, χρειάζονται τουλάχιστον '+(n*need)+'.');
       if(n>10) warns.push('Όροφος '+fl+' με '+n+' πελάτες: θα το δει ο υπεύθυνος.');
