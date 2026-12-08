@@ -138,7 +138,7 @@ button.send[disabled]{opacity:.6}
       <label style="display:flex;align-items:center;gap:8px;font-size:15px;margin-top:14px"><input id="own" type="checkbox" checked style="width:22px;height:22px"> Τοποθετήθηκε δικό μας router</label>
       <p class="hint">Βγάλτε το τικ αν ο πελάτης είχε ήδη router ή του το έστειλε ο ΟΤΕ.</p>
       <div id="ownBox">
-      <label for="rt">Router</label><select id="rt"><option value="">— επιλέξτε —</option><option>CPE</option><option>CPE VANTIVA</option></select>
+      <label for="rt">Router</label><select id="rt"><option value="">— επιλέξτε —</option><option value="CPE">CPE (Speedport)</option><option>CPE VANTIVA</option><option value="Fiber Router 7">Telekom Fiber Router 7</option></select>
       <label for="sr">Σειριακός router</label><input id="sr" type="text" autocapitalize="characters">
       <label for="pr">Φωτογραφία router</label><input id="pr" type="file" accept="image/*">
       <p class="hint" id="vanHint" style="display:none">Το Vantiva έχει ενσωματωμένο ONT – δεν χρειάζεται ξεχωριστό ONT.</p>
@@ -324,7 +324,7 @@ function build(){
     if(!VAN()&&!$('pon').files.length) errs.push('Βγάλτε φωτογραφία του ONT.');
     act.own=$('own').checked;
     if(act.own){
-    act.rtype=val('rt'); if(!act.rtype) errs.push('Διαλέξτε router (CPE ή CPE VANTIVA).');
+    act.rtype=val('rt'); if(!act.rtype) errs.push('Διαλέξτε router.');
     if(!act.router) errs.push('Γράψτε τον σειριακό του router.');
     if(!$('pr').files.length) errs.push('Βγάλτε φωτογραφία του router.');
     } else { act.router=''; act.rtype='Router πελάτη / από ΟΤΕ'; }
